@@ -60,13 +60,6 @@ final List<HostClient> listClient = [
 
   HostClient(
     hostType: HostType.RAILCARE,
-    clientId: "rail-care-v1",
-    url: "https://roams.cris.org.in/railcareV1/",
-    testUrl: 'https://roams.cris.org.in/railcaretestV1/',
-  ),
-
-  HostClient(
-    hostType: HostType.RAILCARE,
     clientId: "rail-care",
     url: "https://roams.cris.org.in/railcare/",
     testUrl: 'https://roams.cris.org.in/railcaretest/',

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:roamsauth/environment/roams_provider.dart';
 import 'package:roamsauth/generic/version.dart';
 
 class BuiltInComponent extends StatelessWidget {
+  final EventView eventView;
   final VoidCallback onLogin;
   final VoidCallback onRefresh;
 
@@ -10,6 +12,7 @@ class BuiltInComponent extends StatelessWidget {
     super.key,
     required this.onLogin,
     required this.onRefresh,
+    required this.eventView,
   });
 
   static const Color _red = Color(0XFFEE0000);
@@ -45,8 +48,7 @@ class BuiltInComponent extends StatelessWidget {
                 children: [
                   Center(child: Text("𑄙", style: TextStyle(fontSize: 80, fontWeight: FontWeight.w900, color: _red))),
                   const SizedBox(height: 24),
-                  Text(
-                    'RoamsAuth',
+                  Text(eventView.title,
                     style: GoogleFonts.roboto(
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
@@ -74,8 +76,7 @@ class BuiltInComponent extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                    'Developed by Coach Maintenance & Management Group, Centre for Railway Information Systems',
+                  Text(eventView.metadata,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.roboto(
                       fontSize: 12,
@@ -101,7 +102,7 @@ class BuiltInComponent extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'Continue with RoamsAuth',
+                            'Continue with CMM-Login',
                             style: GoogleFonts.roboto(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
@@ -115,7 +116,7 @@ class BuiltInComponent extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'By continuing, RoamsAuth will receive ongoing access to the information you share and the settings you have.',
+                    eventView.desc,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.roboto(
                       fontSize: 12,
@@ -127,7 +128,7 @@ class BuiltInComponent extends StatelessWidget {
                   const Divider(color: _line, height: 1),
                   const SizedBox(height: 16),
                   Text(
-                    'Coach-Mitra | Rail-Care | CMM-Dashboard | Watering | \nMU-CARE | ROAMS-APP'.toUpperCase(),textAlign: TextAlign.center,
+                    'CMM - LOGIN (FOR ALL) \nCoach-Mitra | Rail-Care | CMM-Dashboard | Watering | \nMU-CARE | ROAMS-APP'.toUpperCase(),textAlign: TextAlign.center,
                     style: GoogleFonts.roboto(fontSize: 11.5, color: _red),
                   ),
                 ],

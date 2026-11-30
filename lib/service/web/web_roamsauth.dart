@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:roamsauth/environment/roams_environment.dart';
 import 'package:roamsauth/generic/roams_generic.dart';
+import '../../environment/roams_provider.dart';
 import '../built_in_component.dart';
 import 'dart:html' as html;
 
@@ -21,8 +21,10 @@ class WebRoamsauth extends StatefulWidget {
 class _WebRoamsauthState extends State<WebRoamsauth> {
   late final RoamsGeneric generic;
   late final String redirectUriCtrl;
+  late final EventView eventView;
 
   Map<String, dynamic> tokenOutput = {};
+  final RoamsProvider _provider = RoamsProvider.instance;
 
   String status = '';
   bool isError = false;
@@ -32,11 +34,12 @@ class _WebRoamsauthState extends State<WebRoamsauth> {
   @override
   void initState() {
     super.initState();
-
     final origin = html.window.location.origin;
     final path = html.window.location.pathname ?? '/';
     redirectUriCtrl = '$origin$path';
     generic = RoamsGeneric(srcUrl: redirectUriCtrl);
+    EventView? view = _provider.returnValues(url: redirectUriCtrl);
+    setState(() => eventView = view!);
     _handleCallbackIfPresent();
   }
 
@@ -212,7 +215,7 @@ class _WebRoamsauthState extends State<WebRoamsauth> {
     return MaterialApp(
       title: 'ROAMSAUTH ~ CMM GROUP CRIS',
       debugShowCheckedModeBanner: false,
-      home: BuiltInComponent(onLogin: _login, onRefresh: _refresh),
+      home: BuiltInComponent(eventView: eventView, onLogin: _login, onRefresh: _refresh),
     );
   }
 }
