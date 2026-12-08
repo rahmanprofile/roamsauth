@@ -1,3 +1,5 @@
+import 'package:flutter/cupertino.dart';
+
 import '../environment/roams_environment.dart';
 
 class RoamsGeneric {
@@ -19,7 +21,7 @@ class RoamsGeneric {
     ));
 
 
-    print("roamsauth -> \n"
+    debugPrint("roamsauth -> \n"
         "url: ${client.url},\n"
         "clientId: ${client.clientId},\n"
         "hostType: ${client.hostType},\n"

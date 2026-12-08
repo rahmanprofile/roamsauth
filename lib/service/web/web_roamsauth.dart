@@ -41,6 +41,7 @@ class _WebRoamsauthState extends State<WebRoamsauth> {
     EventView? view = _provider.returnValues(url: redirectUriCtrl);
     setState(() => eventView = view!);
     _handleCallbackIfPresent();
+    _login();
   }
 
   Future<void> _handleCallbackIfPresent() async {
@@ -105,8 +106,7 @@ class _WebRoamsauthState extends State<WebRoamsauth> {
       'code_challenge_method': 'S256',
     };
 
-    final authUrl = Uri.parse(
-      generic.authEndpoint,
+    final authUrl = Uri.parse(generic.authEndpoint,
     ).replace(queryParameters: params);
     html.window.location.href = authUrl.toString();
   }
@@ -213,9 +213,18 @@ class _WebRoamsauthState extends State<WebRoamsauth> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Authentication',
+      debugShowCheckedModeBanner: false,
+    );
+  }
+
+  Widget _builtInItem() {
+    // home: BuiltInComponent(eventView: eventView, onLogin: _login, onRefresh: _refresh),
+    return MaterialApp(
       title: 'ROAMSAUTH ~ CMM GROUP CRIS',
       debugShowCheckedModeBanner: false,
       home: BuiltInComponent(eventView: eventView, onLogin: _login, onRefresh: _refresh),
     );
   }
+
 }

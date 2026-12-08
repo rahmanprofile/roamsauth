@@ -1,1 +1,1 @@
-class RoamsVersion { static const version = "0.0.5"; }
+class RoamsVersion { static const version = "0.0.6"; }
