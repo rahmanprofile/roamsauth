@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:roamsauth/generic/roams_generic.dart';
 import '../../environment/roams_provider.dart';
+import '../../generic/version.dart';
 import '../built_in_component.dart';
 import 'dart:html' as html;
 
@@ -31,6 +32,22 @@ class _WebRoamsauthState extends State<WebRoamsauth> {
 
   String? _refreshToken;
 
+
+  /// OLD VERSION
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   final origin = html.window.location.origin;
+  //   final path = html.window.location.pathname ?? '/';
+  //   redirectUriCtrl = '$origin$path';
+  //   generic = RoamsGeneric(srcUrl: redirectUriCtrl);
+  //   EventView? view = _provider.returnValues(url: redirectUriCtrl);
+  //   setState(() => eventView = view!);
+  //   _handleCallbackIfPresent();
+  //   _login();
+  // }
+
+  /// NEW VERSION
   @override
   void initState() {
     super.initState();
@@ -38,10 +55,20 @@ class _WebRoamsauthState extends State<WebRoamsauth> {
     final path = html.window.location.pathname ?? '/';
     redirectUriCtrl = '$origin$path';
     generic = RoamsGeneric(srcUrl: redirectUriCtrl);
-    EventView? view = _provider.returnValues(url: redirectUriCtrl);
-    setState(() => eventView = view!);
-    _handleCallbackIfPresent();
-    _login();
+    eventView = _provider.returnValues(url: redirectUriCtrl)!;
+    _initialize();
+  }
+
+  /// With Attach New Version
+  Future<void> _initialize() async {
+    final uri = Uri.parse(html.window.location.href);
+    final code = uri.queryParameters['code'];
+    final error = uri.queryParameters['error'];
+    if (code != null || error != null) {
+      await _handleCallbackIfPresent();
+    } else {
+      await _login();
+    }
   }
 
   Future<void> _handleCallbackIfPresent() async {
@@ -106,8 +133,7 @@ class _WebRoamsauthState extends State<WebRoamsauth> {
       'code_challenge_method': 'S256',
     };
 
-    final authUrl = Uri.parse(generic.authEndpoint,
-    ).replace(queryParameters: params);
+    final authUrl = Uri.parse(generic.authEndpoint).replace(queryParameters: params);
     html.window.location.href = authUrl.toString();
   }
 
@@ -175,56 +201,55 @@ class _WebRoamsauthState extends State<WebRoamsauth> {
     }
   }
 
-  Future<void> _refresh() async {
-    if (_refreshToken == null) return;
-    try {
-      final response = await http.post(
-        Uri.parse(generic.tokenEndpoint),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        body: {
-          'grant_type': 'refresh_token',
-          'refresh_token': _refreshToken!,
-          'client_id': generic,
-        },
-      );
-      setState(() {
-        tokenOutput = response.body as Map<String, dynamic>;
-        isError = response.statusCode != 200;
-        status = response.statusCode == 200
-            ? 'Refresh succeeded'
-            : 'Refresh failed (HTTP ${response.statusCode})';
-        if (response.statusCode == 200) {
-          try {
-            final json = jsonDecode(response.body) as Map<String, dynamic>;
-            if (json['refresh_token'] != null) {
-              _refreshToken = json['refresh_token'] as String;
-            }
-          } catch (_) {}
-        }
-      });
-    } catch (e) {
-      setState(() {
-        isError = true;
-        status = 'Refresh error: $e';
-      });
-    }
-  }
+
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Authentication',
+      title: 'Authentication ${RoamsVersion.version}',
       debugShowCheckedModeBanner: false,
     );
   }
 
-  Widget _builtInItem() {
-    // home: BuiltInComponent(eventView: eventView, onLogin: _login, onRefresh: _refresh),
-    return MaterialApp(
-      title: 'ROAMSAUTH ~ CMM GROUP CRIS',
-      debugShowCheckedModeBanner: false,
-      home: BuiltInComponent(eventView: eventView, onLogin: _login, onRefresh: _refresh),
-    );
-  }
+  // Future<void> _refresh() async {
+  //   if (_refreshToken == null) return;
+  //   try {
+  //     final response = await http.post(
+  //       Uri.parse(generic.tokenEndpoint),
+  //       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+  //       body: {
+  //         'grant_type': 'refresh_token',
+  //         'refresh_token': _refreshToken!,
+  //         'client_id': generic,
+  //       },
+  //     );
+  //     setState(() {
+  //       tokenOutput = response.body as Map<String, dynamic>;
+  //       isError = response.statusCode != 200;
+  //       status = response.statusCode == 200 ? 'Refresh succeeded' : 'Refresh failed (HTTP ${response.statusCode})';
+  //       if (response.statusCode == 200) {
+  //         try {
+  //           final json = jsonDecode(response.body) as Map<String, dynamic>;
+  //           if (json['refresh_token'] != null) {
+  //             _refreshToken = json['refresh_token'] as String;
+  //           }
+  //         } catch (_) {}
+  //       }
+  //     });
+  //   } catch (e) {
+  //     setState(() {
+  //       isError = true;
+  //       status = 'Refresh error: $e';
+  //     });
+  //   }
+  // }
 
+  // Widget _builtInItem() {
+  //   // home: BuiltInComponent(eventView: eventView, onLogin: _login, onRefresh: _refresh),
+  //   return MaterialApp(
+  //     title: 'ROAMSAUTH ~ CMM GROUP CRIS',
+  //     debugShowCheckedModeBanner: false,
+  //     home: BuiltInComponent(eventView: eventView, onLogin: _login, onRefresh: _refresh),
+  //   );
+  // }
 }
